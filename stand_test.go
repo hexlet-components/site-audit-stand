@@ -120,23 +120,24 @@ func audit(t *testing.T, address string) string {
 	return strings.Join(result, " ")
 }
 
-// Отчёт версии 1. На эти ответы опираются шаги и проверки проекта, менять их в выпущенной
-// версии нельзя.
+// Отчёт версии 2, магазин после релиза. Отчёт версии 1 лежит под git-тегом 1. На эти ответы
+// опираются проекты, менять их в выпущенной версии нельзя.
 var shopReport = []string{
 	"/ 200",
-	"/about 200 missing-compression",
+	"/about 200",
 	"/broken unavailable",
-	"/catalog 200",
-	"/contacts 200",
-	"/etag 200",
-	"/limited unavailable",
-	"/logo.png 200",
+	"/catalog 200 missing-compression",
+	"/contacts 200 redirect-in-sitemap",
+	"/delivery 200 missing-cache-headers",
+	"/etag unavailable",
+	"/limited 200",
+	"/logo.png 404",
 	"/loop unavailable",
 	"/missing 404",
 	"/news 200 missing-cache-headers",
-	"/old-catalog 200 redirect-in-sitemap",
 	"/old-news 200 missing-cache-headers redirect-in-sitemap",
-	"/promo 200 redirect-chain",
+	"/promo 200 redirect-in-sitemap",
+	"/sale 200",
 }
 
 func TestShopReport(t *testing.T) {
@@ -158,8 +159,8 @@ func TestShopSitemapHasRepeatAndForeignAddress(t *testing.T) {
 	site := start(t, shop())
 	urls := sitemapURLs(t, site, nil)
 
-	if len(urls) != 16 {
-		t.Errorf("в карте %d адресов, нужно 16", len(urls))
+	if len(urls) != 17 {
+		t.Errorf("в карте %d адресов, нужно 17", len(urls))
 	}
 	repeats := 0
 	foreign := 0
@@ -188,8 +189,8 @@ func TestSitemapFollowsProxyScheme(t *testing.T) {
 func TestPageSizes(t *testing.T) {
 	site := start(t, shop())
 	for path, long := range map[string]bool{
-		"/": true, "/catalog": true, "/etag": true, "/about": true, "/news": true,
-		"/promo-2026": true, "/contacts": false,
+		"/": true, "/catalog": true, "/delivery": true, "/about": true, "/news": true,
+		"/promo-2026": true, "/sale": true, "/limited": false,
 	} {
 		body := get(t, site+path, map[string]string{"Accept-Encoding": "identity"}).body
 		if got := len(body) >= minCompressed; got != long {
@@ -214,7 +215,7 @@ func TestHomeDescribesEveryPage(t *testing.T) {
 
 func TestShopAssets(t *testing.T) {
 	site := start(t, shop())
-	for path, contentType := range map[string]string{"/style.css": "text/css; charset=utf-8", "/logo.png": "image/png"} {
+	for path, contentType := range map[string]string{"/style.css": "text/css; charset=utf-8"} {
 		resp := get(t, site+path, nil)
 		if got := resp.header.Get("Content-Type"); resp.status != http.StatusOK || got != contentType {
 			t.Errorf("%s: статус %d, тип %s, нужны 200 и %s", path, resp.status, got, contentType)

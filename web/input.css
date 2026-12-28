@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 
-/* Страницы остаются без классов, поэтому короткая страница /contacts не дорастает до 1024 байт. */
+/* Страницы остаются без классов, поэтому короткие страницы не дорастают до 1024 байт. */
 @layer base {
   body { @apply mx-auto max-w-3xl px-4 py-8 text-stone-800; }
   header { @apply mb-8 border-b border-stone-200 pb-4 text-lg font-semibold; }

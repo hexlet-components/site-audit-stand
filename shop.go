@@ -13,22 +13,24 @@ type shopPage struct {
 
 var shopPages = []shopPage{
 	{"/", "200", "Замечаний нет"},
-	{"/catalog", "200", "Замечаний нет"},
-	{"/contacts", "200", "Замечаний нет, ответ короче 1024 байт можно не сжимать"},
-	{"/etag", "200", "Замечаний нет, для кеша отдан ETag"},
-	{"/old-catalog", "301, затем 200", "Редирект на /catalog"},
-	{"/promo", "301, 301, затем 200", "Цепочка редиректов"},
-	{"/about", "200", "Нет сжатия"},
+	{"/catalog", "200", "Нет сжатия"},
+	{"/sale", "200", "Замечаний нет"},
+	{"/delivery", "200", "Нет заголовков кеширования"},
+	{"/contacts", "301, затем 200", "Редирект на /about"},
+	{"/etag", "503", "Страница недоступна"},
+	{"/promo", "301, затем 200", "Редирект на /promo-2026"},
+	{"/about", "200", "Замечаний нет"},
 	{"/news", "200", "Нет заголовков кеширования"},
 	{"/old-news", "301, затем 200", "Редирект на /news, у неё нет заголовков кеширования"},
-	{"/logo.png", "200", "Замечаний нет, картинка уже сжата"},
+	{"/logo.png", "404", "Страницы нет"},
 	{"/missing", "404", "Страницы нет"},
 	{"/broken", "500", "Страница недоступна"},
-	{"/limited", "429", "Страница недоступна"},
+	{"/limited", "200", "Замечаний нет, ответ короче 1024 байт можно не сжимать"},
 	{"/loop", "301 без конца", "Страница недоступна, редирект ведёт сам на себя"},
 }
 
-// shop содержит все виды находок и страницы без них.
+// shop это магазин после релиза. По сравнению с версией 1 часть проблем исправлена, появились новые,
+// а /broken, /loop, /missing, /news и /old-news остались прежними.
 func shop() http.Handler {
 	mux := http.NewServeMux()
 	paths := make([]string, 0, len(shopPages)+1)
@@ -56,28 +58,27 @@ func shop() http.Handler {
 
 	mux.HandleFunc("GET /{$}", document{
 		Title:    "Учебный сайт для аудита",
-		Text:     []string{"Это выдуманный магазин чая, на котором проверяют программы аудита. Часть страниц сломана намеренно."},
+		Text:     []string{"Это выдуманный магазин чая после релиза, на котором проверяют программы аудита. Часть страниц сломана намеренно."},
 		Expected: shopPages,
 		Version:  version,
 	}.handler(good))
 	mux.HandleFunc("GET /style.css", asset("style.css", "text/css; charset=utf-8", good))
-	mux.HandleFunc("GET /logo.png", asset("logo.png", "image/png", plain))
 
-	page("/catalog", good, "Каталог", catalogText...)
-	page("/contacts", plain, "Контакты", "Пишите на shop@example.com.")
-	page("/etag", delivery{compress: true, header: "ETag", value: `"v1"`}, "Доставка", deliveryText...)
-	page("/about", plain, "О магазине", aboutText...)
+	page("/catalog", plain, "Каталог", catalogText...)
+	page("/sale", good, "Распродажа", saleText...)
+	page("/delivery", delivery{compress: true}, "Доставка", deliveryText...)
+	page("/about", good, "О магазине", aboutText...)
 	page("/news", delivery{compress: true}, "Новости", newsText...)
 	page("/promo-2026", good, "Акция 2026 года", promoText...)
+	page("/limited", plain, "Дегустации", "Запись откроется в феврале.")
 
-	redirect("/old-catalog", "/catalog")
+	redirect("/contacts", "/about")
 	redirect("/old-news", "/news")
-	redirect("/promo", "/promo-2025")
-	redirect("/promo-2025", "/promo-2026")
+	redirect("/promo", "/promo-2026")
 	redirect("/loop", "/loop")
 
 	fail("/broken", http.StatusInternalServerError)
-	fail("/limited", http.StatusTooManyRequests)
+	fail("/etag", http.StatusServiceUnavailable)
 	return mux
 }
 

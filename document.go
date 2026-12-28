@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-//go:embed web/layout.html web/style.css web/logo.png
+//go:embed web/layout.html web/style.css
 var web embed.FS
 
 var layout = template.Must(template.ParseFS(web, "web/layout.html"))
