@@ -1,6 +1,12 @@
 [tools]
+"aqua:golangci/golangci-lint" = "latest"
+"aqua:tailwindlabs/tailwindcss" = "4.3.5"
 # Закреплён мажор: во второй версии сменились параметры командной строки
 betterleaks = "2"
+"github:agent-sh/agnix" = "latest"
+go = "1.27"
+"go:golang.org/x/vuln/cmd/govulncheck" = "latest"
+hadolint = "latest"
 hk = "2"
 jactionlint = "latest"
 lychee = "latest"
@@ -12,15 +18,25 @@ rumdl = "latest"
 typos = "latest"
 
 # Задачи проекта живут здесь, Makefile только проксирует make <задача> в mise run.
-# Первая настройка (AGENTS.md) ставит зависимости стека в setup перед hk install
-# и заполняет test.
 [tasks.setup]
 description = "Поставить зависимости и git-хуки"
 run = ["hk install"]
 
 [tasks.test]
-description = "Тесты стека"
-run = 'echo "test не настроен, см. AGENTS.md" >&2; exit 1'
+description = "Тесты ответов сайта"
+run = "go test ./..."
+
+[tasks.start]
+description = "Запустить все сайты на портах 8090-8095"
+run = "go run ."
+
+[tasks.css]
+description = "Собрать web/style.css из web/input.css"
+run = "tailwindcss -i web/input.css -o web/style.css --minify"
+
+[tasks."css:check"]
+description = "Падает, если web/style.css отстал от web/input.css"
+run = "f=$(mktemp) && tailwindcss -i web/input.css -o $f --minify 2>/dev/null && cmp $f web/style.css"
 
 [tasks.check]
 description = "Все проверки, тот же набор, что гоняет CI"

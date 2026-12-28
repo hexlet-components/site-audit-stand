@@ -1,8 +1,6 @@
 name: CI
 
-# Тесты стека через задачи mise. В самом шаблоне test заглушка, поэтому здесь
-# job пропускается, а в репозитории из шаблона он красный до первой настройки
-# (AGENTS.md). Линтеры стека идут шагами hk и запускаются в check.yml.
+# Тесты и пробная сборка образа. Публикует образ release.yml, линтеры запускает check.yml.
 on:
   push:
     branches:
@@ -20,7 +18,6 @@ permissions: {}
 
 jobs:
   build:
-    if: github.repository != 'hexlet-components/component-template'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -34,3 +31,5 @@ jobs:
 
       - run: mise run setup
       - run: mise run test
+      - name: Build image
+        run: docker build .

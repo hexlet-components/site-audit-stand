@@ -1,0 +1,15 @@
+@import "tailwindcss" source(none);
+
+/* Страницы остаются без классов, поэтому короткая страница /contacts не дорастает до 1024 байт. */
+@layer base {
+  body { @apply mx-auto max-w-3xl px-4 py-8 text-stone-800; }
+  header { @apply mb-8 border-b border-stone-200 pb-4 text-lg font-semibold; }
+  main { @apply space-y-4; }
+  h1 { @apply text-3xl font-bold; }
+  h2 { @apply pt-4 text-xl font-semibold; }
+  main a { @apply text-emerald-700 underline; }
+  code { @apply rounded bg-stone-100 px-1; }
+  table { @apply w-full text-left text-sm; }
+  th { @apply border-b-2 border-stone-300 py-2 pr-4; }
+  td { @apply border-b border-stone-200 py-2 pr-4 align-top; }
+}

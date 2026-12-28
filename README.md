@@ -1,38 +1,63 @@
 <div align="center">
 
-<a href="https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=component-template">
+<a href="https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=site-audit-stand">
     <picture>
         <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Hexlet/brand-assets/master/images/svg/hexlet_wordmark_white_rus.svg">
         <img src="https://raw.githubusercontent.com/Hexlet/brand-assets/master/images/svg/hexlet_wordmark_primary_rus.svg" alt="Хекслет" height="64">
     </picture>
 </a>
 
-# component-template
+# Стенд для аудита сайтов
 
-[![CI](https://github.com/hexlet-components/component-template/actions/workflows/main.yml/badge.svg)](https://github.com/hexlet-components/component-template/actions/workflows/main.yml)
-[![Check](https://github.com/hexlet-components/component-template/actions/workflows/check.yml/badge.svg)](https://github.com/hexlet-components/component-template/actions/workflows/check.yml)
+[![CI](https://github.com/hexlet-components/site-audit-stand/actions/workflows/main.yml/badge.svg)](https://github.com/hexlet-components/site-audit-stand/actions/workflows/main.yml)
+[![Check](https://github.com/hexlet-components/site-audit-stand/actions/workflows/check.yml/badge.svg)](https://github.com/hexlet-components/site-audit-stand/actions/workflows/check.yml)
 
 </div>
 
-Компонент создаёт и поддерживает команда [Хекслета](https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=component-template), образовательного проекта.
+Компонент создаёт и поддерживает команда [Хекслета](https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=site-audit-stand), образовательного проекта.
 
-> Шаблон репозиториев hexlet-components. Новый репозиторий создаётся командой ниже, а после клона его настраивает раздел «Первая настройка» в [AGENTS.md](AGENTS.md). Настройка заменяет `component-template` в этом файле именем репозитория, заполняет разделы и удаляет эту цитату.
->
-> ```sh
-> gh repo create hexlet-components/<имя> --public --template hexlet-components/component-template --description "<что это и для какого курса>"
-> ```
-
-Что это и для какого курса, проекта или программы Хекслета. Одним-двумя абзацами: кто пользуется компонентом (студент в уроке, проверка практики, стенд проекта) и что сломается у них, если его поменять.
+Это учебный магазин с картой сайта, часть страниц которого сломана намеренно. На нём проверяют программы аудита, в том числе без интернета. Первым стенд использует проект «Аудит доставки страниц» на Go, его шаги и автопроверка опираются на точные ответы сайта.
 
 ## Запуск
 
 ```sh
-mise run setup
-mise run test
+docker run --rm -p 8090-8095:8090-8095 ghcr.io/hexlet-components/site-audit-stand:1
 ```
 
-`make <задача>` вызывает ту же задачу mise.
+Откройте <http://localhost:8090>. Главная страница показывает версию и ожидаемый результат для каждого адреса.
 
-## Проверки
+## Сайты
 
-`mise run check` гоняет тот же набор, что CI: разметку, опечатки, ссылки, workflows и проверки стека.
+На каждом порту работает отдельный сайт.
+
+| Порт | Что проверяет |
+| --- | --- |
+| 8090 | магазин со всеми видами находок, недоступными страницами, повтором и чужим адресом в карте |
+| 8091 | 40 страниц, которые отвечают с задержкой от 35 мс до 1,4 с |
+| 8092 | повреждённая карта сайта |
+| 8093 | пустая карта сайта |
+| 8094 | карта на 501 страницу |
+| 8095 | карты сайта нет |
+
+Порт магазина меняет переменная `PORT`. Адреса в карте строятся по имени из запроса. За прокси с HTTPS передайте заголовок `X-Forwarded-Proto: https`.
+
+## Версии
+
+Номер версии это тег образа. Выпущенный тег не меняется, любая правка ответов выходит следующим номером.
+
+| Тег | Что внутри |
+| --- | --- |
+| `1` | магазин до релиза |
+
+## Разработка
+
+```sh
+mise run setup
+mise run start
+mise run test
+mise run check
+```
+
+После правки `web/input.css` соберите стили командой `mise run css`.
+
+Чтобы выпустить версию, поменяйте `version` в `main.go`, отправьте коммит в `main` и поставьте на него git-тег с тем же номером. Образ для amd64 и arm64 соберёт и опубликует GitHub Actions.

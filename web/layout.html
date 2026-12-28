@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="{{.Title}} учебного магазина">
+<title>{{.Title}}</title>
+<link rel="stylesheet" href="/style.css">
+<header><a href="/">Чайная лавка</a></header>
+<main>
+<h1>{{.Title}}</h1>
+{{range .Text}}<p>{{.}}</p>
+{{end}}{{if .Expected}}<h2>Что должен найти аудит в версии {{.Version}}</h2>
+<table>
+<thead><tr><th>Страница<th>Ответ<th>Что с доставкой</thead>
+<tbody>
+{{range .Expected}}<tr><td><a href="{{.Path}}">{{.Path}}</a><td>{{.Answer}}<td>{{.Verdict}}
+{{end}}</tbody>
+</table>
+<p>Адреса взяты из <a href="/sitemap.xml">карты сайта</a>. Страница <code>/catalog</code> записана в ней дважды, а один адрес ведёт на чужой сайт.</p>
+{{end}}</main>
+</html>
